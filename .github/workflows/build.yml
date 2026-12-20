@@ -8,7 +8,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unzip project
-        run: unzip -q faceswap-project.zip -d proj
+        run: |
+          mkdir proj
+          for z in *.zip; do unzip -q -o "$z" -d proj; done
+          find proj -name settings.gradle.kts
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,8 +20,10 @@ jobs:
         with:
           gradle-version: 8.9
       - name: Build
-        run: gradle -p proj assembleDebug --stacktrace
+        run: |
+          DIR=$(dirname "$(find proj -name settings.gradle.kts | head -1)")
+          gradle -p "$DIR" assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: FaceSwap-apk
-          path: proj/app/build/outputs/apk/debug/app-debug.apk
+          path: proj/**/app-debug.apk
